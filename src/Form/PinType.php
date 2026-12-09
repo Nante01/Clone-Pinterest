@@ -22,6 +22,9 @@ class PinType extends AbstractType
                 mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'],
                 mimeTypesMessage: 'Formats acceptés : JPG, PNG, WebP ou GIF.',
                 maxSizeMessage: 'L\'image ne doit pas dépasser {{ limit }} {{ suffix }}.',
+                // Limite la mémoire nécessaire à la conversion en WebP (environ 5000 × 3200 px)
+                maxPixels: 16_000_000,
+                maxPixelsMessage: 'L\'image est trop grande ({{ pixels }} pixels, maximum {{ max_pixels }}).',
             ),
         ];
         if ($options['require_image']) {

@@ -88,7 +88,7 @@ class AppFixtures extends Fixture
         foreach (self::PINS as $i => [$title, $description, $ratio, $authorIndex]) {
             $width = 600;
             $height = (int) round($width * $ratio);
-            $fileName = sprintf('demo-%02d.png', $i + 1);
+            $fileName = sprintf('demo-%02d.webp', $i + 1);
             $this->generateImage($dir.'/'.$fileName, $width, $height, self::PALETTES[$i % \count(self::PALETTES)], $i);
 
             $pin = (new Pin())
@@ -136,7 +136,7 @@ class AppFixtures extends Fixture
             }
         }
 
-        imagepng($img, $path, 6);
+        imagewebp($img, $path, 85);
         imagedestroy($img);
     }
 

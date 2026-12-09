@@ -1,0 +1,13 @@
+{# Page d'erreur générique (visible en production uniquement) #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Erreur {{ status_code }}{% endblock %}
+
+{% block body %}
+    <div class="empty error-page">
+        <p class="error-page__code">{{ status_code }}</p>
+        <h1>{% block error_title %}Une erreur est survenue{% endblock %}</h1>
+        <p class="muted">{% block error_text %}Le serveur a rencontré un problème. Réessaie dans quelques instants.{% endblock %}</p>
+        <a href="{{ path('app_home') }}" class="btn btn--primary">Retour à l'accueil</a>
+    </div>
+{% endblock %}
