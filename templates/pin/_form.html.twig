@@ -1,0 +1,26 @@
+{# Formulaire partagé création / modification. Variables : form, pin (optionnel), submit_label #}
+{{ form_start(form, {attr: {class: 'pin-form', novalidate: 'novalidate'}}) }}
+    <div class="pin-form__media">
+        <label class="dropzone{{ pin is defined ? ' has-image' }}" data-dropzone>
+            <img class="dropzone__preview" alt="Aperçu de l'image"
+                 {% if pin is defined %}src="{{ asset('uploads/pins/' ~ pin.imageName) }}"{% endif %}>
+            <span class="dropzone__hint">
+                <svg class="icon"><use href="#i-image"/></svg>
+                <strong>{{ pin is defined ? 'Changer l\'image' : 'Choisis une image' }}</strong>
+                <span class="muted small">ou glisse-la ici · JPG, PNG, WebP, GIF · 5 Mo max</span>
+            </span>
+            {{ form_widget(form.imageFile, {attr: {class: 'dropzone__input'}}) }}
+        </label>
+        {{ form_errors(form.imageFile) }}
+    </div>
+
+    <div class="pin-form__fields">
+        {{ form_row(form.title) }}
+        {{ form_row(form.description) }}
+        {{ form_rest(form) }}
+        <div class="form-actions">
+            <a href="{{ pin is defined ? path('app_pin_show', {id: pin.id}) : path('app_home') }}" class="btn btn--ghost">Annuler</a>
+            <button type="submit" class="btn btn--primary">{{ submit_label }}</button>
+        </div>
+    </div>
+{{ form_end(form) }}

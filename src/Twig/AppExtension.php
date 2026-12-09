@@ -8,29 +8,48 @@ use Twig\TwigFunction;
 
 class AppExtension extends AbstractExtension
 {
-    public function getFilters(): array
-    {
-        return [
-            // If your filter generates SAFE HTML, you should add a third
-            // parameter: ['is_safe' => ['html']]
-            // Reference: https://twig.symfony.com/doc/2.x/advanced.html#automatic-escaping
-            new TwigFilter('filter_name', [$this, 'doSomething']),
-        ];
-    }
-
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('pluralize', [$this, 'doSomething']),
+            // {{ pluralize(pins|length, 'épingle') }} → « 3 épingles »
+            new TwigFunction('pluralize', $this->pluralize(...)),
         ];
     }
 
-    public function doSomething($count,$singulier,$pluriel=null)
+    public function getFilters(): array
     {
-        $pluriel??=$singulier.'s';
+        return [
+            // {{ pin.createdAt|ago }} → « il y a 3 jours »
+            new TwigFilter('ago', $this->ago(...)),
+        ];
+    }
 
-        $str=$count===1? $singulier:$pluriel;
+    public function pluralize(int $count, string $singular, ?string $plural = null): string
+    {
+        $plural ??= $singular.'s';
 
-        return "$count $str";
+        return sprintf('%d %s', $count, $count > 1 ? $plural : $singular);
+    }
+
+    public function ago(\DateTimeInterface $date, ?\DateTimeInterface $now = null): string
+    {
+        $seconds = max(0, ($now ?? new \DateTimeImmutable())->getTimestamp() - $date->getTimestamp());
+
+        $units = [
+            [31536000, 'an', 'ans'],
+            [2592000, 'mois', 'mois'],
+            [604800, 'semaine', 'semaines'],
+            [86400, 'jour', 'jours'],
+            [3600, 'heure', 'heures'],
+            [60, 'minute', 'minutes'],
+        ];
+
+        foreach ($units as [$size, $singular, $plural]) {
+            if ($seconds >= $size) {
+                return 'il y a '.$this->pluralize(intdiv($seconds, $size), $singular, $plural);
+            }
+        }
+
+        return 'à l\'instant';
     }
 }

@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription{% endblock %}
+
+{% block body %}
+    <div class="panel panel--narrow">
+        <span class="logo__mark logo__mark--lg"><svg class="icon"><use href="#i-pin"/></svg></span>
+        <h1>Crée ton compte</h1>
+        <p class="muted center">Pour publier et retrouver tes idées.</p>
+
+        {{ form_start(form, {attr: {class: 'stack', novalidate: 'novalidate'}}) }}
+            {{ form_row(form.username) }}
+            {{ form_row(form.email) }}
+            {{ form_row(form.plainPassword.first) }}
+            {{ form_row(form.plainPassword.second) }}
+            {{ form_rest(form) }}
+            <button type="submit" class="btn btn--primary btn--block">Créer mon compte</button>
+        {{ form_end(form) }}
+
+        <p class="muted center">Déjà inscrit·e ? <a href="{{ path('app_login') }}">Connecte-toi</a></p>
+    </div>
+{% endblock %}

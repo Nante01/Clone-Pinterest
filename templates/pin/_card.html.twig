@@ -1,0 +1,15 @@
+{# Carte d'épingle dans la grille. Variables : pin, show_author (bool, défaut true) #}
+<article class="pin-card">
+    <a href="{{ path('app_pin_show', {id: pin.id}) }}" class="pin-card__link">
+        <img src="{{ asset('uploads/pins/' ~ pin.imageName) }}"
+             alt="{{ pin.title }}"
+             {% if pin.imageWidth and pin.imageHeight %}width="{{ pin.imageWidth }}" height="{{ pin.imageHeight }}"{% endif %}
+             loading="lazy" decoding="async">
+        <span class="pin-card__overlay"><span class="pin-card__title">{{ pin.title }}</span></span>
+    </a>
+    {% if show_author ?? true %}
+        <a href="{{ path('app_profile', {username: pin.author.username}) }}" class="pin-card__author">
+            <span class="avatar avatar--xs">{{ pin.author.initial }}</span>{{ pin.author.username }}
+        </a>
+    {% endif %}
+</article>

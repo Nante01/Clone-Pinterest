@@ -1,19 +1,68 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
     <head>
         <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text></svg>">
-        {# Run `composer require symfony/webpack-encore-bundle` to start using Symfony UX #}
-        {% block stylesheets %}
-            {{ encore_entry_link_tags('app') }}
-        {% endblock %}
-
-        {% block javascripts %}
-            {{ encore_entry_script_tags('app') }}
-        {% endblock %}
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}Épingles{% endblock %} · Épingles</title>
+        <meta name="description" content="{% block meta_description %}Collectionne et partage des idées en images.{% endblock %}">
+        <link rel="icon" href="{{ asset('images/favicon.svg') }}" type="image/svg+xml">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+        {% block stylesheets %}{% endblock %}
+        <script src="{{ asset('js/app.js') }}" defer></script>
+        {% block javascripts %}{% endblock %}
     </head>
     <body>
-        {% block body %}{% endblock %}
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+            <symbol id="i-pin" viewBox="0 0 24 24"><path fill="currentColor" d="M16 3a1 1 0 0 1 .7 1.7L15.4 6l2.6 5.2 1.3-1.3a1 1 0 0 1 1.4 1.4l-3.5 3.5-1.4-1.4-3.3 3.3V21a1 1 0 0 1-1.7.7l-3.3-3.3-3.8 3.8a1 1 0 0 1-1.4-1.4l3.8-3.8-3.3-3.3A1 1 0 0 1 3.5 12h4.2l3.3-3.3-1.4-1.4 3.5-3.5A1 1 0 0 1 16 3Z"/></symbol>
+            <symbol id="i-search" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="m21 21-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z"/></symbol>
+            <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+            <symbol id="i-edit" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+            <symbol id="i-trash" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></symbol>
+            <symbol id="i-back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M19 12H5M12 19l-7-7 7-7"/></symbol>
+            <symbol id="i-image" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9.5h.01"/></symbol>
+            <symbol id="i-logout" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+        </svg>
+
+        <header class="topbar">
+            <a href="{{ path('app_home') }}" class="logo" aria-label="Épingles — accueil">
+                <span class="logo__mark"><svg class="icon"><use href="#i-pin"/></svg></span>
+                <span class="logo__text">Épingles</span>
+            </a>
+
+            <form class="search" action="{{ path('app_home') }}" method="get" role="search">
+                <svg class="icon search__icon"><use href="#i-search"/></svg>
+                <input type="search" name="q" value="{{ search ?? '' }}" placeholder="Rechercher des idées" aria-label="Rechercher des épingles">
+            </form>
+
+            <nav class="topbar__actions">
+                {% if app.user %}
+                    <a href="{{ path('app_pin_new') }}" class="btn btn--primary">
+                        <svg class="icon"><use href="#i-plus"/></svg><span class="hide-sm">Créer</span>
+                    </a>
+                    <a href="{{ path('app_profile', {username: app.user.username}) }}" class="avatar" title="Mon profil ({{ app.user.username }})">{{ app.user.initial }}</a>
+                    <a href="{{ path('app_logout') }}" class="icon-btn" title="Se déconnecter" aria-label="Se déconnecter">
+                        <svg class="icon"><use href="#i-logout"/></svg>
+                    </a>
+                {% else %}
+                    <a href="{{ path('app_login') }}" class="btn btn--ghost">Connexion</a>
+                    <a href="{{ path('app_register') }}" class="btn btn--primary">Inscription</a>
+                {% endif %}
+            </nav>
+        </header>
+
+        <div class="flashes" aria-live="polite">
+            {% for type, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="flash flash--{{ type }}" role="status">{{ message }}</div>
+                {% endfor %}
+            {% endfor %}
+        </div>
+
+        <main class="main">
+            {% block body %}{% endblock %}
+        </main>
     </body>
 </html>

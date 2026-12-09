@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier « {{ pin.title }} »{% endblock %}
+
+{% block body %}
+    <div class="panel panel--wide">
+        <h1>Modifier l'épingle</h1>
+        {{ include('pin/_form.html.twig', {submit_label: 'Enregistrer'}) }}
+    </div>
+{% endblock %}

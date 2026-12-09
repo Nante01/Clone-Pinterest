@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ search ? 'Recherche : ' ~ search : 'Accueil' }}{% endblock %}
+
+{% block body %}
+    {% if search %}
+        <div class="page-head">
+            <h1>« {{ search }} »</h1>
+            <p class="muted">{{ pluralize(pins|length, 'épingle') }} trouvée{{ pins|length > 1 ? 's' }} · <a href="{{ path('app_home') }}">Effacer la recherche</a></p>
+        </div>
+    {% elseif not app.user %}
+        <section class="hero">
+            <h1>Trouve ta prochaine idée</h1>
+            <p>Collectionne et partage des images qui t'inspirent : recettes, déco, voyages, design…</p>
+            <a href="{{ path('app_register') }}" class="btn btn--primary btn--lg">Commencer gratuitement</a>
+        </section>
+    {% endif %}
+
+    {% if pins is empty %}
+        <div class="empty">
+            <svg class="icon empty__icon"><use href="#i-image"/></svg>
+            {% if search %}
+                <h2>Aucune épingle ne correspond</h2>
+                <p class="muted">Essaie un autre mot-clé.</p>
+            {% else %}
+                <h2>Aucune épingle pour l'instant</h2>
+                <p class="muted">Sois la première personne à en publier une.</p>
+                <a href="{{ path('app_pin_new') }}" class="btn btn--primary">Créer une épingle</a>
+            {% endif %}
+        </div>
+    {% else %}
+        <div class="masonry">
+            {% for pin in pins %}
+                {{ include('pin/_card.html.twig') }}
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

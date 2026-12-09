@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ profile.username }}{% endblock %}
+
+{% block body %}
+    <section class="profile">
+        <span class="avatar avatar--xl">{{ profile.initial }}</span>
+        <h1>{{ profile.username }}</h1>
+        <p class="muted">
+            {{ pluralize(profile.pins|length, 'épingle') }} · membre depuis {{ profile.createdAt|date('m/Y') }}
+        </p>
+        {% if app.user and app.user.id == profile.id %}
+            <a href="{{ path('app_pin_new') }}" class="btn btn--primary"><svg class="icon"><use href="#i-plus"/></svg> Créer une épingle</a>
+        {% endif %}
+    </section>
+
+    {% if profile.pins is empty %}
+        <div class="empty">
+            <svg class="icon empty__icon"><use href="#i-image"/></svg>
+            <h2>Aucune épingle publiée</h2>
+        </div>
+    {% else %}
+        <div class="masonry">
+            {% for pin in profile.pins %}
+                {{ include('pin/_card.html.twig', {show_author: false}) }}
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

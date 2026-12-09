@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Créer une épingle{% endblock %}
+
+{% block body %}
+    <div class="panel panel--wide">
+        <h1>Créer une épingle</h1>
+        {{ include('pin/_form.html.twig', {submit_label: 'Publier'}) }}
+    </div>
+{% endblock %}

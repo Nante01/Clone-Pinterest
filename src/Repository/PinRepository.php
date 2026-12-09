@@ -4,15 +4,10 @@ namespace App\Repository;
 
 use App\Entity\Pin;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
-use Doctrine\ORM\OptimisticLockException;
-use Doctrine\ORM\ORMException;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * @method Pin|null find($id, $lockMode = null, $lockVersion = null)
- * @method Pin|null findOneBy(array $criteria, array $orderBy = null)
- * @method Pin[]    findAll()
- * @method Pin[]    findBy(array $criteria, array $orderBy = null, $limit = null, $offset = null)
+ * @extends ServiceEntityRepository<Pin>
  */
 class PinRepository extends ServiceEntityRepository
 {
@@ -22,55 +17,42 @@ class PinRepository extends ServiceEntityRepository
     }
 
     /**
-     * @throws ORMException
-     * @throws OptimisticLockException
+     * Épingles les plus récentes, avec leur auteur (une seule requête),
+     * éventuellement filtrées par un mot-clé dans le titre ou la description.
+     *
+     * @return Pin[]
      */
-    public function add(Pin $entity, bool $flush = true): void
+    public function findLatest(?string $search = null): array
     {
-        $this->_em->persist($entity);
-        if ($flush) {
-            $this->_em->flush();
+        $qb = $this->createQueryBuilder('p')
+            ->addSelect('a')
+            ->join('p.author', 'a')
+            ->orderBy('p.createdAt', 'DESC');
+
+        $search = trim((string) $search);
+        if ($search !== '') {
+            $qb->andWhere('p.title LIKE :q OR p.description LIKE :q')
+                ->setParameter('q', '%'.addcslashes($search, '%_').'%');
         }
+
+        return $qb->getQuery()->getResult();
     }
 
     /**
-     * @throws ORMException
-     * @throws OptimisticLockException
+     * Autres épingles du même auteur, pour la page de détail.
+     *
+     * @return Pin[]
      */
-    public function remove(Pin $entity, bool $flush = true): void
-    {
-        $this->_em->remove($entity);
-        if ($flush) {
-            $this->_em->flush();
-        }
-    }
-
-    // /**
-    //  * @return Pin[] Returns an array of Pin objects
-    //  */
-    /*
-    public function findByExampleField($value)
+    public function findMoreFromAuthor(Pin $pin, int $limit = 6): array
     {
         return $this->createQueryBuilder('p')
-            ->andWhere('p.exampleField = :val')
-            ->setParameter('val', $value)
-            ->orderBy('p.id', 'ASC')
-            ->setMaxResults(10)
+            ->andWhere('p.author = :author')
+            ->andWhere('p != :pin')
+            ->setParameter('author', $pin->getAuthor())
+            ->setParameter('pin', $pin)
+            ->orderBy('p.createdAt', 'DESC')
+            ->setMaxResults($limit)
             ->getQuery()
-            ->getResult()
-        ;
+            ->getResult();
     }
-    */
-
-    /*
-    public function findOneBySomeField($value): ?Pin
-    {
-        return $this->createQueryBuilder('p')
-            ->andWhere('p.exampleField = :val')
-            ->setParameter('val', $value)
-            ->getQuery()
-            ->getOneOrNullResult()
-        ;
-    }
-    */
 }

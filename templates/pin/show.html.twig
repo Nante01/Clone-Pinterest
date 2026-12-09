@@ -1,0 +1,61 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ pin.title }}{% endblock %}
+{% block meta_description %}{{ pin.description ? (pin.description|length > 150 ? pin.description|slice(0, 150) ~ '…' : pin.description) : pin.title }}{% endblock %}
+
+{% block body %}
+    <a href="{{ path('app_home') }}" class="back-link"><svg class="icon"><use href="#i-back"/></svg> Retour</a>
+
+    <article class="pin-detail">
+        <div class="pin-detail__media">
+            <img src="{{ asset('uploads/pins/' ~ pin.imageName) }}" alt="{{ pin.title }}"
+                 {% if pin.imageWidth and pin.imageHeight %}width="{{ pin.imageWidth }}" height="{{ pin.imageHeight }}"{% endif %}>
+        </div>
+
+        <div class="pin-detail__body">
+            {% if is_granted('PIN_EDIT', pin) %}
+                <div class="pin-detail__tools">
+                    <a href="{{ path('app_pin_edit', {id: pin.id}) }}" class="icon-btn" title="Modifier" aria-label="Modifier l'épingle">
+                        <svg class="icon"><use href="#i-edit"/></svg>
+                    </a>
+                    <form method="post" action="{{ path('app_pin_delete', {id: pin.id}) }}"
+                          data-confirm="Supprimer définitivement cette épingle ?">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete-pin-' ~ pin.id) }}">
+                        <button type="submit" class="icon-btn icon-btn--danger" title="Supprimer" aria-label="Supprimer l'épingle">
+                            <svg class="icon"><use href="#i-trash"/></svg>
+                        </button>
+                    </form>
+                </div>
+            {% endif %}
+
+            <h1 class="pin-detail__title">{{ pin.title }}</h1>
+            {% if pin.description %}
+                <p class="pin-detail__desc">{{ pin.description|nl2br }}</p>
+            {% endif %}
+
+            <a href="{{ path('app_profile', {username: pin.author.username}) }}" class="author">
+                <span class="avatar">{{ pin.author.initial }}</span>
+                <span>
+                    <strong>{{ pin.author.username }}</strong>
+                    <span class="muted">{{ pluralize(pin.author.pins|length, 'épingle') }}</span>
+                </span>
+            </a>
+
+            <p class="muted small">
+                Publiée {{ pin.createdAt|ago }}
+                {% if pin.updatedAt %} · modifiée {{ pin.updatedAt|ago }}{% endif %}
+            </p>
+        </div>
+    </article>
+
+    {% if more is not empty %}
+        <section class="more">
+            <h2>Plus d'épingles de {{ pin.author.username }}</h2>
+            <div class="masonry">
+                {% for pin in more %}
+                    {{ include('pin/_card.html.twig', {show_author: false}) }}
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+{% endblock %}
